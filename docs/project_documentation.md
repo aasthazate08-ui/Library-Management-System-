@@ -1,3 +1,4 @@
+
 # Project Documentation
 
 ## Project Name
@@ -14,3 +15,10 @@ To manage library books, members and book lending records.
 
 ## Technology
 Python and SQLite
+
+## Assumptions
+1. Book ID is required.
+2. Book title cannot be empty.
+3. Member ID is required.
+4. Empty details are not accepted.
+5. Database integration will be handled in the next development tasks.
