@@ -1,4 +1,4 @@
-from models import Book, Member
+from models import Book, Loan, Member, Reservation
 from services import validate_book, validate_member
 
 
@@ -8,8 +8,9 @@ def main():
     print("2. View Books")
     print("3. Add Member")
     print("4. Issue Book")
-    print("5. Return Book")
-    print("6. Exit")
+    print("5. Reserve Book")
+    print("6. Return Book")
+    print("7. Exit")
 
     choice = input("Enter your choice: ")
 
@@ -32,7 +33,29 @@ def main():
         else:
             print("Invalid Member ID!")
 
-    elif choice == "6":
+    elif choice == "4":
+        loan_id = input("Enter Loan ID: ")
+        book_id = input("Enter Book ID: ")
+        member_id = input("Enter Member ID: ")
+
+        try:
+            loan = Loan(loan_id, book_id, member_id)
+            print("Loan created successfully!")
+        except ValueError as error:
+            print(f"Invalid loan details: {error}")
+
+    elif choice == "5":
+        reservation_id = input("Enter Reservation ID: ")
+        book_id = input("Enter Book ID: ")
+        member_id = input("Enter Member ID: ")
+
+        try:
+            reservation = Reservation(reservation_id, book_id, member_id)
+            print("Reservation created successfully!")
+        except ValueError as error:
+            print(f"Invalid reservation details: {error}")
+
+    elif choice == "7":
         print("Thank you!")
 
     else:
