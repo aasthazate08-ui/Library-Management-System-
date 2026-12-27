@@ -1,66 +1,82 @@
-from models import Book, Loan, Member, Reservation
-from services import validate_book, validate_member
-
+from repository import LibraryRepository
+from reservation_validator import ReservationValidator
+from reservation_manager import ReservationManager
 
 def main():
-    print("Library Book Lending System")
-    print("1. Add Book")
-    print("2. View Books")
-    print("3. Add Member")
-    print("4. Issue Book")
-    print("5. Reserve Book")
-    print("6. Return Book")
-    print("7. Exit")
+    repository = LibraryRepository()
+    validator = ReservationValidator()
+    manager = ReservationManager(repository)
 
-    choice = input("Enter your choice: ")
+    while True:
+        print("\n===== Reservation Management Menu =====")
+        print("1. View All Reservations")
+        print("2. Update Reservation Status")
+        print("3. Search Reservation")
+        print("4. Exit")
+        print("5. Reservation Status Summary")
 
-    if choice == "1":
-        book_id = input("Enter Book ID: ")
-        title = input("Enter Book Title: ")
+        choice = input("Enter your choice: ")
 
-        if validate_book(book_id, title):
-            book = Book(book_id, title)
-            print("Book added successfully!")
+        if choice == "1":
+            reservations = repository.get_all_reservations()
+
+            print("\n===== All Reservations =====")
+
+            for reservation in reservations:
+                print(reservation)
+
+            if not reservations:
+                print("No reservations found.")
+
+        elif choice == "2":
+            try:
+                reservation_id = int(input("Enter Reservation ID: "))
+                status = input("Enter new status (Pending/Approved/Cancelled): ")
+
+                result = manager.update_reservation_status(
+                reservation_id, status
+                )
+
+                print(result)
+
+            except ValueError:
+                print("Please enter a valid numeric Reservation ID.")
+
+        elif choice == "3":
+            try:
+                reservation_id = int(input("Enter Reservation ID to search: "))
+
+                reservation = repository.get_reservation(reservation_id)
+
+                if reservation:
+                    print("\n===== Reservation Found =====")
+                    print(reservation)
+                else:
+                    print("Reservation not found.")
+
+            except ValueError:
+                print("Please enter a valid numeric Reservation ID.")
+
+        elif choice == "4":
+            print("Exiting program...")
+            break
+
+
+        elif choice == "5":
+            reservations = repository.get_all_reservations()
+
+            pending = sum(1 for r in reservations if r[4] == "Pending")
+            approved = sum(1 for r in reservations if r[4] == "Approved")
+            cancelled = sum(1 for r in reservations if r[4] == "Cancelled")
+
+            print("\n===== Reservation Status Summary =====")
+            print("Pending:", pending)
+            print("Approved:", approved)
+            print("Cancelled:", cancelled)
+            print("Total Reservations:", len(reservations))
+
         else:
-            print("Invalid Book Details!")
-
-    elif choice == "3":
-        member_id = input("Enter Member ID: ")
-
-        if validate_member(member_id):
-            member = Member(member_id)
-            print("Member added successfully!")
-        else:
-            print("Invalid Member ID!")
-
-    elif choice == "4":
-        loan_id = input("Enter Loan ID: ")
-        book_id = input("Enter Book ID: ")
-        member_id = input("Enter Member ID: ")
-
-        try:
-            loan = Loan(loan_id, book_id, member_id)
-            print("Loan created successfully!")
-        except ValueError as error:
-            print(f"Invalid loan details: {error}")
-
-    elif choice == "5":
-        reservation_id = input("Enter Reservation ID: ")
-        book_id = input("Enter Book ID: ")
-        member_id = input("Enter Member ID: ")
-
-        try:
-            reservation = Reservation(reservation_id, book_id, member_id)
-            print("Reservation created successfully!")
-        except ValueError as error:
-            print(f"Invalid reservation details: {error}")
-
-    elif choice == "7":
-        print("Thank you!")
-
-    else:
-        print("This option is not implemented yet.")
-
-
+            print("Invalid choice. Please try again.")
+    
 if __name__ == "__main__":
     main()
