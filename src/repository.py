@@ -129,3 +129,20 @@ class LibraryRepository:
             ).fetchone()
         return Reservation(*row) if row else None
 
+    def list_books(self):
+        with connect_database(self.database) as connection:
+            rows = connection.execute(
+                "SELECT book_id, title FROM books"
+            ).fetchall()
+        return [Book(*row) for row in rows]
+
+    def search_books(self, keyword):
+        with connect_database(self.database) as connection:
+            rows = connection.execute(
+                """
+                SELECT book_id, title FROM books
+                WHERE book_id LIKE ? OR title LIKE ?
+                """,
+                (f"%{keyword}%", f"%{keyword}%")
+            ).fetchall()
+        return [Book(*row) for row in rows]

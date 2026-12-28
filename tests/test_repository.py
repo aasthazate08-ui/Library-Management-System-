@@ -73,6 +73,22 @@ class TestLibraryRepository(unittest.TestCase):
     def test_missing_reservation_returns_none(self):
         self.assertIsNone(self.repository.get_reservation("UNKNOWN"))
 
+    def test_list_books(self):
+        self.repository.create_book(Book("B1", "Python Basics"))
+        self.repository.create_book(Book("B2", "Java Basics"))
+
+        result = self.repository.list_books()
+
+        self.assertEqual(len(result), 2)
+
+    def test_search_books(self):
+        self.repository.create_book(Book("B1", "Python Basics"))
+        self.repository.create_book(Book("B2", "Java Basics"))
+
+        result = self.repository.search_books("Python")
+
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0].book_id, "B1")
 
 if __name__ == "__main__":
     unittest.main()
