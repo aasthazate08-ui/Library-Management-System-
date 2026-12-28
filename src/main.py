@@ -1,8 +1,11 @@
-from models import Book, Loan, Member, Reservation
-from services import validate_book, validate_member
 
+from src.models import Book, Loan, Member, Reservation
+from src.services import validate_book, validate_member
+from src.repository import LibraryRepository
 
 def main():
+    repository = LibraryRepository()
+
     print("Library Book Lending System")
     print("1. Add Book")
     print("2. View Books")
@@ -11,6 +14,7 @@ def main():
     print("5. Reserve Book")
     print("6. Return Book")
     print("7. Exit")
+    print("8. Search Books")
 
     choice = input("Enter your choice: ")
 
@@ -20,9 +24,29 @@ def main():
 
         if validate_book(book_id, title):
             book = Book(book_id, title)
+            repository.create_book(book)
             print("Book added successfully!")
         else:
             print("Invalid Book Details!")
+
+    elif choice == "2":
+        books = repository.list_books()
+
+        if books:
+            for book in books:
+                print(f"{book.book_id} - {book.title}")
+        else:
+            print("No books found.")
+
+    elif choice == "8":
+        keyword = input("Enter Book ID or Title to search: ")
+        books = repository.search_books(keyword)
+
+        if books:
+            for book in books:
+                print(f"{book.book_id} - {book.title}")
+        else:
+            print("No matching books found.")
 
     elif choice == "3":
         member_id = input("Enter Member ID: ")
